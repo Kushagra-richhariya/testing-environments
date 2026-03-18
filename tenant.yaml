@@ -1,0 +1,27 @@
+name: Test Environment Approval
+
+on:
+  workflow_dispatch:
+
+jobs:
+  # ---------------------------------------------------------
+  # JOB 1: This pauses and sends the email
+  # ---------------------------------------------------------
+  wait-for-approval:
+    runs-on: ubuntu-latest
+    environment: crego-testing # Must match the exact environment name you created
+    steps:
+      - name: Requesting Approval
+        run: echo "Waiting for the reviewer to click approve..."
+
+  # ---------------------------------------------------------
+  # JOB 2: This only runs AFTER Job 1 is approved
+  # ---------------------------------------------------------
+  run-after-approval:
+    needs: wait-for-approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Success Message
+        run: |
+          echo "🎉 Approval granted!"
+          echo "If you are seeing this, the pause-and-resume logic works perfectly."
