@@ -11,6 +11,9 @@ jobs:
   # ---------------------------------------------------------
   # THE TIMER: Checks every 5 seconds. Shuts down if approved.
   # ---------------------------------------------------------
+  # ---------------------------------------------------------
+  # THE TIMER: Checks every 5 seconds. Shuts down if approved.
+  # ---------------------------------------------------------
   enforce-timeout:
     runs-on: ubuntu-latest
     steps:
@@ -22,20 +25,19 @@ jobs:
           
           # Loop 24 times, waiting 5 seconds each time (Total = 120 seconds)
           for i in {1..24}; do
-            # Fetch the current status of the approval job using GitHub CLI
-            STATUS=$(gh run view ${{ github.run_id }} --json jobs --jq '.jobs[] | select(.name=="wait-for-approval") | .status')
+            # Add --repo flag so gh knows where to look without needing a code checkout
+            STATUS=$(gh run view ${{ github.run_id }} --repo ${{ github.repository }} --json jobs --jq '.jobs[] | select(.name=="wait-for-approval") | .status')
             
-            # If the status changes from "waiting" to "in_progress", it means Pradeep approved it!
             if [[ "$STATUS" == "in_progress" || "$STATUS" == "completed" ]]; then
               echo "✅ Approval detected! Shutting down timer so deployment can continue."
-              exit 0 # This cleanly stops the timer job early
+              exit 0 
             fi
             
             sleep 5
           done
           
           echo "⏰ 2 minutes passed with no approval. Forcing workflow cancellation..."
-          gh run cancel ${{ github.run_id }}
+          gh run cancel ${{ github.run_id }} --repo ${{ github.repository }}
 
   # ---------------------------------------------------------
   # JOB 1: This pauses and sends the email
