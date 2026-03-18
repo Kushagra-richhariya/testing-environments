@@ -10,6 +10,7 @@ jobs:
   wait-for-approval:
     runs-on: ubuntu-latest
     environment: crego-testing # Must match the exact environment name you created
+    timeout-minutes: 2         # Kills the job if no one approves within 2 minutes
     steps:
       - name: Requesting Approval
         run: echo "Waiting for the reviewer to click approve..."
